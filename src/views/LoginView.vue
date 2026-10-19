@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import type { CaptchaModel } from '../model/captcha.model';
+import { onMounted, ref } from 'vue';
+import { login } from '../api/auth';
 import { getCaptcha } from '../api/captcha';
+import type { CaptchaModel } from '../model/captcha.model';
+import type { LoginRequest } from '../model/LoginRequest';
 const form = ref({
-  username: '',
-  password: ''
+    username: 'admin@example.com',
+    password: 'Admin@123',
+    captchaId: '',
+    captchaData: ''
 });
 const captcha = ref<CaptchaModel | null>(null);
     
@@ -12,9 +16,23 @@ const fetchCaptcha = () => {
     getCaptcha().then(response => {
         console.log('Captcha fetched:', response.data);
         captcha.value = response.data.data;
+        form.value.captchaId = captcha.value?.captchaId || '';
     }).catch(error => {
         console.error('Failed to fetch captcha:', error);
     });
+};
+
+const handleLogin = () => {
+    // Implement login logic here
+    const loginData: LoginRequest = {
+        username: form.value.username,
+        password: form.value.password,
+        captchaId: form.value.captchaId,
+        captchaData: form.value.captchaData
+    };  
+    const result = login(loginData);
+    console.log('Login result:', result);
+    console.log('Login attempted with:', form.value);
 };
 
 onMounted(() => {
@@ -25,7 +43,7 @@ onMounted(() => {
 <template>
     <div class="login-container">
         <h1>Login</h1>
-        <form @submit.prevent="">
+        <form @submit.prevent="handleLogin">
             <div>
                 <label for="username">Username:</label>
                 <input 
@@ -44,6 +62,16 @@ onMounted(() => {
                     required 
                 />
             </div>
+            <div>
+                <label for="captcha">Captcha:</label>
+                <input 
+                    type="text" 
+                    id="captcha" 
+                    v-model="form.captchaData" 
+                    required 
+                />
+            </div>
+           
             <img
                 :src="`data:image/png;base64,${captcha?.imageBase64}`"
                 alt="Captcha"
