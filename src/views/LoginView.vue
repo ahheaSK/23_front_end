@@ -4,6 +4,7 @@ import { login } from '../api/auth';
 import { getCaptcha } from '../api/captcha';
 import type { CaptchaModel } from '../model/captcha.model';
 import type { LoginRequest } from '../model/LoginRequest';
+import localStorageService from '../util/storageService';
 const form = ref({
     username: 'admin@example.com',
     password: 'Admin@123',
@@ -22,7 +23,7 @@ const fetchCaptcha = () => {
     });
 };
 
-const handleLogin = () => {
+const handleLogin = async () => {
     // Implement login logic here
     const loginData: LoginRequest = {
         username: form.value.username,
@@ -30,7 +31,9 @@ const handleLogin = () => {
         captchaId: form.value.captchaId,
         captchaData: form.value.captchaData
     };  
-    const result = login(loginData);
+    const result = await login(loginData);
+    
+    localStorageService.set('token', result.data.data.token);
     console.log('Login result:', result);
     console.log('Login attempted with:', form.value);
 };
